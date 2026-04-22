@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Validade - Etiquetas Térmicas</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .qr-reader-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        #qr-reader {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        #qr-reader-results {
+            margin-top: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .categorias {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .categoria-btn {
+            background: #e0e0e0;
+            color: #333;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+            width: auto;
+        }
+
+        .categoria-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .produtos-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .categoria-section {
+            margin-bottom: 30px;
+        }
+
+        .categoria-titulo {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .item strong {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .item-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .print-btn {
+            background: #17a2b8;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .qr {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Estilos para etiquetas térmicas */
+        .thermal-label {
+            width: 80mm;
+            min-height: 150px;
+            padding: 10px;
+            margin: 0 auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12pt;
+            border: 1px dashed #ccc;
+            background: white;
+            position: relative;
+        }
+
+        .thermal-label h3 {
+            font-size: 16pt;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .thermal-label .product-name {
+            font-size: 14pt;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .thermal-label .product-category {
+            font-size: 10pt;
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .thermal-label .expiry-date {
+            text-align: center;
+            margin: 10px 0;
+            padding: 5px;
+            border: 1px solid #333;
+        }
+
+        .thermal-label .status {
+            text-align: center;
+            font-weight: bold;
+            margin: 10px 0;
+            padding: 5px;
+        }
+
+        .thermal-label .qr-code {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .print-container {
+            display: none;
+        }
+
+        .print-all-btn {
+            background: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .print-single-btn {
+            background: #17a2b8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .item {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-container, .print-container * {
+                visibility: visible;
+            }
+            .print-container {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                display: block;
+            }
+            .thermal-label {
+                page-break-after: always;
+                margin: 0;
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .produtos-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📦 Controle de Validade</h2>
+        
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="total-produtos">0</div>
+                <div class="stat-label">Total de Produtos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="vencendo-hoje">0</div>
+                <div class="stat-label">Vencem Hoje</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="vencidos">0</div>
+                <div class="stat-label">Vencidos</div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label>📝 Nome do Produto</label>
+                <input type="text" id="nome" placeholder="Ex: Leite, Pão, Remédio...">
+            </div>
+            <div class="form-group">
+                <label>🏷️ Categoria</label>
+                <select id="categoria">
+                    <option value="Alimentos">🥘 Alimentos</option>
+                    <option value="Medicamentos">💊 Medicamentos</option>
+                    <option value="Limpeza">🧹 Limpeza</option>
+                    <option value="Higiene">🧴 Higiene</option>
+                    <option value="Outros">📦 Outros</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>📅 Data de Validade</label>
+                <input type="date" id="validade">
+            </div>
+            <button onclick="adicionarProduto()">➕ Adicionar Produto</button>
+        </div>
+
+        <div class="qr-reader-section">
+            <h3>📱 Leitor de QR Code</h3>
+            <div id="qr-reader"></div>
+            <div id="qr-reader-results"></div>
+            <button onclick="startScanner()">📷 Iniciar Leitor</button>
+            <button onclick="stopScanner()" style="background:#dc3545; margin-top:5px;">⏹️ Parar Leitor</button>
+        </div>
+
+        <div class="categorias" id="categorias-filter">
+            <button class="categoria-btn active" onclick="filtrarCategoria('todos')">Todos</button>
+        </div>
+
+        <button class="print-all-btn" onclick="imprimirEtiquetasFiltradas()">🖨️ Imprimir Etiquetas dos Produtos Filtrados</button>
+
+        <div id="produtos-container"></div>
+    </div>
+
+    <!-- Modal de impressão -->
+    <div id="printModal" class="modal">
+        <div class="modal-content">
+            <h3>🖨️ Impressão de Etiquetas</h3>
+            <p>Quantas etiquetas deseja imprimir para este produto?</p>
+            <input type="number" id="quantidadeEtiquetas" min="1" max="20" value="1" style="margin: 10px 0;">
+            <div class="modal-buttons">
+                <button onclick="confirmarImpressao()">Imprimir</button>
+                <button onclick="fecharModal()" style="background:#6c757d;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container para impressão -->
+    <div class="print-container" id="printContainer"></div>
+
+    <script>
+        let produtos = JSON.parse(localStorage.getItem('produtos')) || [];
+        let categoriaAtual = 'todos';
+        let html5QrCode = null;
+        let produtoParaImprimir = null;
+
+        function salvar() {
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+            atualizarStats();
+        }
+
+        function adicionarProduto() {
+            const nome = document.getElementById('nome').value;
+            const validade = document.getElementById('validade').value;
+            const categoria = document.getElementById('categoria').value;
+            
+            if (!nome || !validade) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+            
+            const produto = {
+                id: Date.now(),
+                nome,
+                validade,
+                categoria,
+                dataCriacao: new Date().toISOString()
+            };
+            
+            produtos.push(produto);
+            salvar();
+            render();
+            
+            document.getElementById('nome').value = '';
+            document.getElementById('validade').value = '';
+            
+            // Perguntar se quer imprimir etiqueta
+            if (confirm('Produto adicionado! Deseja imprimir uma etiqueta agora?')) {
+                produtoParaImprimir = produto;
+                abrirModal();
+            }
+        }
+
+        function diasRestantes(data) {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            const validade = new Date(data);
+            validade.setHours(0, 0, 0, 0);
+            const diff = Math.ceil((validade - hoje) / (1000 * 60 * 60 * 24));
+            return diff;
+        }
+
+        function getStatusColor(dias) {
+            if (dias < 0) return '#dc3545';
+            if (dias === 0) return '#ff9800';
+            if (dias <= 3) return '#ff6b6b';
+            if (dias <= 7) return '#ffc107';
+            return '#4caf50';
+        }
+
+        function getStatusText(dias) {
+            if (dias < 0) return 'VENCIDO!';
+            if (dias === 0) return 'Vence HOJE!';
+            if (dias <= 3) return `URGENTE! Faltam ${dias} dias`;
+            if (dias <= 7) return `Atenção! Faltam ${dias} dias`;
+            return `Faltam ${dias} dias`;
+        }
+
+        function deletarProduto(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                produtos = produtos.filter(p => p.id !== id);
+                salvar();
+                render();
+            }
+        }
+
+        function editarProduto(id) {
+            const produto = produtos.find(p => p.id === id);
+            if (produto) {
+                const novoNome = prompt('Novo nome:', produto.nome);
+                const novaCategoria = prompt('Nova categoria (Alimentos/Medicamentos/Limpeza/Higiene/Outros):', produto.categoria);
+                const novaValidade = prompt('Nova data de validade (AAAA-MM-DD):', produto.validade);
+                
+                if (novoNome && novaValidade && novaCategoria) {
+                    produto.nome = novoNome;
+                    produto.validade = novaValidade;
+                    produto.categoria = novaCategoria;
+                    salvar();
+                    render();
+                }
+            }
+        }
+
+        function criarEtiquetaHTML(produto, numeroEtiqueta = 1) {
+            const dias = diasRestantes(produto.validade);
+            const statusText = getStatusText(dias);
+            const statusColor = getStatusColor(dias);
+            const dataFormatada = new Date(produto.validade).toLocaleDateString('pt-BR');
+            
+            return `
+                <div class="thermal-label">
+                    <h3>🏷️ ETIQUETA ${numeroEtiqueta}</h3>
+                    <div class="product-name">${produto.nome}</div>
+                    <div class="product-category">${produto.categoria}</div>
+                    <div class="expiry-date">
+                        <strong>📅 Validade:</strong> ${dataFormatada}
+                    </div>
+                    <div class="status" style="color: ${statusColor};">
+                        ⚠️ ${statusText}
+                    </div>
+                    <div class="qr-code" id="qr-etiqueta-${produto.id}-${numeroEtiqueta}"></div>
+                    <div style="text-align: center; font-size: 8pt; margin-top: 10px;">
+                        ________________________________<br>
+                        Consumir preferencialmente antes da data indicada
+                    </div>
+                </div>
+            `;
+        }
+
+        function gerarQRCodeNaEtiqueta(produto, numeroEtiqueta) {
+            setTimeout(() => {
+                const qrDiv = document.getElementById(`qr-etiqueta-${produto.id}-${numeroEtiqueta}`);
+                if (qrDiv && !qrDiv.hasChildNodes()) {
+                    new QRCode(qrDiv, {
+                        text: `${produto.nome}|${produto.categoria}|${produto.validade}`,
+                        width: 80,
+                        height: 80
+                    });
+                }
+            }, 100);
+        }
+
+        function imprimirEtiqueta(produto, quantidade = 1) {
+            const printContainer = document.getElementById('printContainer');
+            printContainer.innerHTML = '';
+            
+            for (let i = 1; i <= quantidade; i++) {
+                const etiquetaHTML = criarEtiquetaHTML(produto, i);
+                printContainer.insertAdjacentHTML('beforeend', etiquetaHTML);
+            }
+            
+            // Gerar QR Codes para cada etiqueta
+            for (let i = 1; i <= quantidade; i++) {
+                gerarQRCodeNaEtiqueta(produto, i);
+            }
+            
+            // Aguardar um pouco para os QR Codes serem gerados
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        }
+
+        function imprimirMultiplasEtiquetas(produtosLista) {
+            const printContainer = document.getElementById('printContainer');
+            printContainer.innerHTML = '';
+            let etiquetaCount = 1;
+            
+            produtosLista.forEach(produto => {
+                const etiquetaHTML = criarEtiquetaHTML(produto, etiquetaCount);
+                printContainer.insertAdjacentHTML('beforeend', etiquetaHTML);
+                etiquetaCount++;
+            });
+            
+            // Gerar QR Codes para cada etiqueta
+            produtosLista.forEach((produto, index) => {
+                setTimeout(() => {
+                    gerarQRCodeNaEtiqueta(produto, index + 1);
+                }, 100 * index);
+            });
+            
+            // Aguardar um pouco para os QR Codes serem gerados
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        }
+
+        function imprimirEtiquetasFiltradas() {
+            let produtosFiltrados = produtos;
+            if (categoriaAtual !== 'todos') {
+                produtosFiltrados = produtos.filter(p => p.categoria === categoriaAtual);
+            }
+            
+            if (produtosFiltrados.length === 0) {
+                alert('Não há produtos para imprimir!');
+                return;
+            }
+            
+            imprimirMultiplasEtiquetas(produtosFiltrados);
+        }
+
+        function abrirModal() {
+            const modal = document.getElementById('printModal');
+            modal.style.display = 'block';
+            document.getElementById('quantidadeEtiquetas').value = 1;
+        }
+
+        function fecharModal() {
+            const modal = document.getElementById('printModal');
+            modal.style.display = 'none';
+            produtoParaImprimir = null;
+        }
+
+        function confirmarImpressao() {
+            const quantidade = parseInt(document.getElementById('quantidadeEtiquetas').value);
+            if (produtoParaImprimir && quantidade > 0) {
+                imprimirEtiqueta(produtoParaImprimir, quantidade);
+                fecharModal();
+            }
+        }
+
+        function filtrarCategoria(categoria) {
+            categoriaAtual = categoria;
+            
+            // Atualizar botões ativos
+            document.querySelectorAll('.categoria-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === categoria || 
+                    (categoria === 'todos' && btn.textContent === 'Todos')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            render();
+        }
+
+        function atualizarStats() {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            
+            const total = produtos.length;
+            const vencemHoje = produtos.filter(p => {
+                const validade = new Date(p.validade);
+                validade.setHours(0, 0, 0, 0);
+                return validade.getTime() === hoje.getTime();
+            }).length;
+            const vencidos = produtos.filter(p => {
+                const validade = new Date(p.validade);
+                validade.setHours(0, 0, 0, 0);
+                return validade < hoje;
+            }).length;
+            
+            document.getElementById('total-produtos').textContent = total;
+            document.getElementById('vencendo-hoje').textContent = vencemHoje;
+            document.getElementById('vencidos').textContent = vencidos;
+        }
+
+        function render() {
+            const container = document.getElementById('produtos-container');
+            container.innerHTML = '';
+            
+            // Obter categorias únicas
+            const categorias = ['todos', ...new Set(produtos.map(p => p.categoria))];
+            
+            // Atualizar botões de categoria
+            const categoriasFilter = document.getElementById('categorias-filter');
+            categoriasFilter.innerHTML = '';
+            categorias.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'categoria-btn';
+                if ((cat === 'todos' && categoriaAtual === 'todos') || 
+                    (cat !== 'todos' && categoriaAtual === cat)) {
+                    btn.classList.add('active');
+                }
+                btn.textContent = cat === 'todos' ? 'Todos' : cat;
+                btn.onclick = () => filtrarCategoria(cat === 'todos' ? 'todos' : cat);
+                categoriasFilter.appendChild(btn);
+            });
+            
+            // Filtrar produtos
+            let produtosFiltrados = produtos;
+            if (categoriaAtual !== 'todos') {
+                produtosFiltrados = produtos.filter(p => p.categoria === categoriaAtual);
+            }
+            
+            // Ordenar por validade (mais próximos primeiro)
+            produtosFiltrados.sort((a, b) => new Date(a.validade) - new Date(b.validade));
+            
+            if (produtosFiltrados.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:40px;">Nenhum produto encontrado</div>';
+                return;
+            }
+            
+            // Agrupar por categoria se estiver mostrando todos
+            if (categoriaAtual === 'todos') {
+                const produtosPorCategoria = {};
+                produtosFiltrados.forEach(p => {
+                    if (!produtosPorCategoria[p.categoria]) {
+                        produtosPorCategoria[p.categoria] = [];
+                    }
+                    produtosPorCategoria[p.categoria].push(p);
+                });
+                
+                for (const [categoria, prods] of Object.entries(produtosPorCategoria)) {
+                    const categoriaSection = document.createElement('div');
+                    categoriaSection.className = 'categoria-section';
+                    categoriaSection.innerHTML = `<div class="categoria-titulo">${categoria}</div>`;
+                    
+                    const produtosGrid = document.createElement('div');
+                    produtosGrid.className = 'produtos-container';
+                    
+                    prods.forEach(produto => {
+                        produtosGrid.appendChild(criarCardProduto(produto));
+                    });
+                    
+                    categoriaSection.appendChild(produtosGrid);
+                    container.appendChild(categoriaSection);
+                }
+            } else {
+                const produtosGrid = document.createElement('div');
+                produtosGrid.className = 'produtos-container';
+                produtosFiltrados.forEach(produto => {
+                    produtosGrid.appendChild(criarCardProduto(produto));
+                });
+                container.appendChild(produtosGrid);
+            }
+            
+            atualizarStats();
+        }
+
+        function criarCardProduto(produto) {
+            const dias = diasRestantes(produto.validade);
+            const cor = getStatusColor(dias);
+            const statusText = getStatusText(dias);
+            
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML = `
+                <strong>${produto.nome}</strong><br>
+                <span style="font-size:12px; color:#666;">${produto.categoria}</span><br>
+                📅 Validade: ${new Date(produto.validade).toLocaleDateString('pt-BR')}<br>
+                <span style="color:${cor}; font-weight:bold;">⚠️ ${statusText}</span>
+                <div class="item-actions">
+                    <button class="edit-btn" onclick="editarProduto(${produto.id})">✏️ Editar</button>
+                    <button class="delete-btn" onclick="deletarProduto(${produto.id})">🗑️ Excluir</button>
+                    <button class="print-btn" onclick="imprimirEtiquetaSelecionada(${produto.id})">🖨️ Etiqueta</button>
+                </div>
+                <div id="qr-${produto.id}" class="qr"></div>
+            `;
+            
+            // Adicionar QR Code
+            setTimeout(() => {
+                const qrDiv = document.getElementById(`qr-${produto.id}`);
+                if (qrDiv && !qrDiv.hasChildNodes()) {
+                    new QRCode(qrDiv, {
+                        text: `${produto.nome}|${produto.categoria}|${produto.validade}`,
+                        width: 100,
+                        height: 100
+                    });
+                }
+            }, 100);
+            
+            return div;
+        }
+
+        function imprimirEtiquetaSelecionada(id) {
+            const produto = produtos.find(p => p.id === id);
+            if (produto) {
+                produtoParaImprimir = produto;
+                abrirModal();
+            }
+        }
+
+        async function startScanner() {
+            const resultsDiv = document.getElementById('qr-reader-results');
+            resultsDiv.innerHTML = '<div style="color:blue;">📷 Iniciando câmera...</div>';
+            
+            if (html5QrCode) {
+                await stopScanner();
+            }
+            
+            html5QrCode = new Html5Qrcode("qr-reader");
+            
+            try {
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    {
+                        fps: 10,
+                        qrbox: { width: 250, height: 250 }
+                    },
+                    (decodedText) => {
+                        // Processar QR Code lido
+                        const parts = decodedText.split('|');
+                        if (parts.length >= 3) {
+                            const [nome, categoria, validade] = parts;
+                            document.getElementById('nome').value = nome;
+                            document.getElementById('categoria').value = categoria;
+                            document.getElementById('validade').value = validade;
+                            resultsDiv.innerHTML = `<div style="color:green;">✅ Produto identificado: ${nome}</div>`;
+                            
+                            // Perguntar se quer adicionar o produto
+                            if (confirm(`Deseja adicionar o produto "${nome}"?`)) {
+                                adicionarProduto();
+                            }
+                        } else {
+                            resultsDiv.innerHTML = `<div style="color:orange;">⚠️ QR Code inválido: ${decodedText}</div>`;
+                        }
+                        stopScanner();
+                    },
+                    (errorMessage) => {
+                        // Erros de leitura são normais, não mostrar
+                    }
+                );
+                resultsDiv.innerHTML = '<div style="color:green;">✅ Câmera ativa. Aponte para um QR Code!</div>';
+            } catch (err) {
+                console.error(err);
+                resultsDiv.innerHTML = '<div style="color:red;">❌ Erro ao acessar a câmera</div>';
+            }
+        }
+
+        async function stopScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                await html5QrCode.stop();
+                html5QrCode.clear();
+                html5QrCode = null;
+                document.getElementById('qr-reader-results').innerHTML = '<div>Leitor parado</div>';
+            }
+        }
+
+        // Inicializar
+        render();
+        
+        // Limpar scanner ao fechar
+        window.addEventListener('beforeunload', () => {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop();
+            }
+        });
+    </script>
+</body>
+</html>
